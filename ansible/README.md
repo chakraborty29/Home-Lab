@@ -108,6 +108,22 @@ ansible-playbook playbooks/k3s_destroy.yml
 ansible-playbook playbooks/k3s_vms_destroy.yml
 ```
 
+### TODO
+```
+sudo nano /etc/resolv.k8s.conf
+"""
+nameserver 10.29.0.3
+options edns0 trust-ad
+"""
+
+sudo mkdir /etc/rancher/k3s
+sudo nano /etc/rancher/k3s/config.yaml
+""""
+resolv-conf: "/etc/resolv.k8s.conf"
+"""
+sudo systemctl restart k3s-node.service
+```
+
 ## Variable Management
 
 ### Public Variables
@@ -127,6 +143,15 @@ ansible-playbook playbooks/k3s_vms_destroy.yml
 ansible-playbook playbooks/configure_builder_server.yml -t update
 ```
 
+## Extra commands
+1. Run ansible ad-hoc commands on multiple hosts
+```
+ansible node -i inventory --ssh-common-args='-o StrictHostKeyChecking=no' -m shell -a "[command]" --become
+```
+2. Run apt-get module to install package on multiple hosts
+```
+ansible node -i inventory -m apt -a "name=[pkg-name] state=present" --become
+```
 
 ## Security Considerations
 
